@@ -20,6 +20,19 @@ The same list in machine-readable form is [`datasets.yaml`](datasets.yaml).
 **Link check** (2026-11-29): ✅ page reachable; ⚠️ the site refused my scripted request (403), so open it in a browser.
 A reachable page does not prove the download works.
 
+## Best picks for detection
+
+If your group is doing **detection** (boxes around each lesion), start with these. Each has a ready-made config.
+
+| Disease | Dataset | Why | Prepare it | Config |
+|---|---|---|---|---|
+| Malaria | `bbbc041` | Boxes for about 80,000 cells in 1,364 smears, with an official test set from a different microscope | `dsip convert-bbbc041 --src data/raw/bbbc041` | `malaria_detection.yaml` |
+| Malaria | a Roboflow set (`roboflow_*`) | Already YOLO format, so no conversion; good for a quick first run | export as "YOLOv8", unzip into `data/raw/` | `malaria_detection.yaml` |
+| Breast cancer | `busi` | Small (780 images) and quick to train. It has masks instead of boxes, and the converter turns each mask blob into a box | `dsip convert-busi --src data/raw/busi/Dataset_BUSI_with_GT` | `breast_ultrasound_detection.yaml` |
+| Tuberculosis | `tbx11k` | The only large TB set with boxes (11,200 chest X-rays) | `dsip convert-tbx11k --src data/raw/TBX11K` | `tb_detection.yaml` |
+
+Mammography detection (`vindr_mammo`, `cbis_ddsm_*`) is possible but has no converter yet: VinDr-Mammo needs credentialed access and both use DICOM files. BUSI and TBX11K have no patient IDs in the file names, so their splits are random per image. Scores will be optimistic, and your report should say so.
+
 ## Malaria (blood smears)
 
 | id | What it is | Task | Access | Link | Check | Ready-made config |
@@ -75,13 +88,13 @@ Also public but with no verified link yet, so search the names: MIAS, INbreast, 
 |---|---|---|---|---|---|
 | `tb_nlm` | NLM Montgomery (138 images) and Shenzhen (662 images) | classify | open | [folder](https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/) | ⚠️ |
 | `shenzhen_annotations` | Shenzhen lung-abnormality masks | segment | open | [page](https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/Shenzhen-Hospital-CXR-Set/Annotations/index.html) | ✅ |
-| `tbx11k` | TBX11K, 11,200 images with bounding boxes (largest) | detect / classify | request | [GitHub](https://github.com/yun-liu/Tuberculosis) | ✅ |
+| `tbx11k` | TBX11K, 11,200 images with bounding boxes (largest) | detect / classify | open (Google Drive or Baidu zip, linked from the GitHub page) | [GitHub](https://github.com/yun-liu/Tuberculosis) | ✅ |
 | `tb_kaggle_database` | About 700 TB and 3,500 normal, several sources combined | classify | Kaggle | [page](https://www.kaggle.com/datasets/tawsifurrahman/tuberculosis-tb-chest-xray-dataset) | ✅ |
 | `shenzhen_kaggle` | Shenzhen, Kaggle copy | classify | Kaggle | [page](https://www.kaggle.com/datasets/raddar/tuberculosis-chest-xrays-shenzhen) | ✅ |
 | `montgomery_kaggle` | Montgomery, Kaggle copy | classify | Kaggle | [page](https://www.kaggle.com/datasets/raddar/tuberculosis-chest-xrays-montgomery) | ✅ |
 | `tb_portals` | TB Portals (NIAID), CXR and CT plus clinical data | classify | request | [page](https://tbportals.niaid.nih.gov/) | ✅ |
 
-There is no ready-made TB config yet. Montgomery and Shenzhen are small, so combine them or use TBX11K if you want to train a deep model.
+For TB **detection** use TBX11K (`configs/tb_detection.yaml`). Montgomery and Shenzhen only have image-level labels, so they suit classification, not detection. They are small, so combine them or use TBX11K to train a deep model.
 
 ## Rules for using these in your report
 

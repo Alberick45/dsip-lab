@@ -1,0 +1,29 @@
+# Breast cancer: DETECT lesions in ultrasound scans (boxes labelled benign / malignant).
+# Dataset: BUSI (780 images). It ships tumour MASKS, not boxes, so convert first:
+#   kaggle datasets download -d aryashah2k/breast-ultrasound-images-dataset -p data/raw/busi --unzip
+#   dsip convert-busi --src data/raw/busi/Dataset_BUSI_with_GT
+# Each mask blob becomes one box. "normal" scans become background images (no boxes).
+# Small dataset, so expect noisy scores. The split is random per image (BUSI has no patient IDs).
+
+name: breast_ultrasound_detection
+task: detect
+
+data:
+  source: data/raw/busi_yolo      # made by: dsip convert-busi
+  split: {val: 0.15, test: 0.15}  # unused: the converter already split the data
+
+preprocess:
+  # Intensity-only operations keep the boxes valid.
+  - clahe: {clip_limit: 2.0, tile_grid: 8}   # lift low-contrast lesion edges
+  - median_blur: {ksize: 3}                  # speckle noise
+
+model: yolo11n.pt
+
+train:
+  epochs: 100
+  imgsz: 640
+  batch: 16
+  patience: 25
+  fliplr: 0.5
+  flipud: 0.0       # ultrasound has a fixed top (skin) to bottom
+  hsv_h: 0.0

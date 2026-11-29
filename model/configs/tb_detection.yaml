@@ -1,0 +1,31 @@
+# Tuberculosis: DETECT TB-affected areas in chest X-rays (boxes labelled by TB type).
+# Dataset: TBX11K, 11,200 chest X-rays with boxes. Download the zip from the links on
+#   https://github.com/yun-liu/Tuberculosis  (Google Drive or Baidu), unzip it, then convert:
+#   dsip convert-tbx11k --src data/raw/TBX11K
+# Class names come from the xml files. Healthy and sick-non-TB images are added as background
+# (default 1000, change with --negatives). The converter splits randomly per image, because
+# patient IDs are not available: scores are optimistic, say so in the report.
+# Check which images in your copy carry boxes: unannotated test images become background too.
+
+name: tb_detection
+task: detect
+
+data:
+  source: data/raw/tbx11k_yolo    # made by: dsip convert-tbx11k
+  split: {val: 0.15, test: 0.15}  # unused: the converter already split the data
+
+preprocess:
+  # Intensity-only operations keep the boxes valid.
+  - clahe: {clip_limit: 2.0, tile_grid: 8}   # chest X-rays are low contrast
+
+model: yolo11s.pt                 # TB areas are small; the s model usually beats n here
+
+train:
+  epochs: 100
+  imgsz: 640
+  batch: 16
+  patience: 20
+  fliplr: 0.5
+  flipud: 0.0
+  hsv_h: 0.0
+  hsv_s: 0.0        # greyscale images

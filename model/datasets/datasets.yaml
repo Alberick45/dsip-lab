@@ -139,7 +139,7 @@ breast_cancer:
     access: kaggle
     method: kaggle
     kaggle: aryashah2k/breast-ultrasound-images-dataset
-    config: configs/breast_ultrasound.yaml
+    config: configs/breast_ultrasound.yaml   # detection: configs/breast_ultrasound_detection.yaml after dsip convert-busi
     link_check: ok
   - id: busi_paper
     title: "BUSI paper (describes the dataset)"
@@ -219,8 +219,9 @@ tuberculosis:
     title: "TBX11K, 11,200 chest X-rays with bounding boxes (largest)"
     task: detect / classify
     page: https://github.com/yun-liu/Tuberculosis
-    access: request
+    access: open          # zip on Google Drive / Baidu, linked from the GitHub page
     method: manual
+    config: configs/tb_detection.yaml   # after: dsip convert-tbx11k
     link_check: ok
   - id: tb_kaggle_database
     title: "TB Chest X-ray Database (about 700 TB and 3,500 normal, several sources combined)"

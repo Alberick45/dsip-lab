@@ -124,6 +124,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--normalise", action="store_true", help="Cut the cell crops from colour-normalised smears (see dsip/stain.py)")
     p.add_argument("--overwrite", action="store_true")
 
+    p = sub.add_parser("convert-busi", help="Convert BUSI breast ultrasound (masks) to a YOLO detection dataset")
+    p.add_argument("--src", required=True, help="Unzipped BUSI folder (contains benign/, malignant/, normal/)")
+    p.add_argument("--out", default="data/raw/busi_yolo")
+    p.add_argument("--val", type=float, default=0.15)
+    p.add_argument("--test", type=float, default=0.15)
+    p.add_argument("--min-area", type=int, default=100, help="Ignore mask blobs smaller than this many pixels")
+    p.add_argument("--overwrite", action="store_true")
+
+    p = sub.add_parser("convert-tbx11k", help="Convert TBX11K tuberculosis chest X-rays (VOC xml) to a YOLO detection dataset")
+    p.add_argument("--src", required=True, help="Unzipped TBX11K folder (images and .xml files, any layout)")
+    p.add_argument("--out", default="data/raw/tbx11k_yolo")
+    p.add_argument("--val", type=float, default=0.15)
+    p.add_argument("--test", type=float, default=0.15)
+    p.add_argument("--negatives", type=int, default=1000, help="Healthy / non-TB images to add as background")
+    p.add_argument("--overwrite", action="store_true")
+
     p = sub.add_parser("segment", help="Classical cell segmentation (Otsu + watershed): count cells, save figures")
     p.add_argument("inputs", nargs="+", help="Images or folders of whole smear images")
     p.add_argument("--out", default="figures/segmentation")
@@ -237,6 +253,14 @@ def main(argv: list[str] | None = None) -> int:
             overwrite=args.overwrite,
             normalise=args.normalise,
         )
+    elif args.cmd == "convert-busi":
+        from dsip.convert_detection import convert_busi
+
+        convert_busi(args.src, args.out, val=args.val, test=args.test, min_area=args.min_area, overwrite=args.overwrite)
+    elif args.cmd == "convert-tbx11k":
+        from dsip.convert_detection import convert_tbx11k
+
+        convert_tbx11k(args.src, args.out, val=args.val, test=args.test, negatives=args.negatives, overwrite=args.overwrite)
     elif args.cmd == "segment":
         from dsip.segment import segment_files
 

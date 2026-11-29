@@ -54,6 +54,8 @@ Then download a dataset and follow [section 4 of the guide](model/README.md#4-yo
 | **Malaria** | Classifies BBBC041 cell crops: deep learning **and** classical (features + SVM/RF) | `model/configs/malaria_bbbc041_cells.yaml` |
 | **Breast cancer** | Spots invasive cancer (IDC) in tissue images under a microscope | `model/configs/breast_histopathology_idc.yaml` |
 | **Breast cancer** | Classifies ultrasound scans as benign, malignant or normal | `model/configs/breast_ultrasound.yaml` |
+| **Breast cancer** | Finds and labels lesions (benign / malignant) in ultrasound scans with boxes | `model/configs/breast_ultrasound_detection.yaml` |
+| **Tuberculosis** | Finds TB-affected areas in chest X-rays with boxes (TBX11K) | `model/configs/tb_detection.yaml` |
 | **Your own topic** | Anything with folders of labelled images: X-rays, skin lesions, retina scans, MRI, ... | `model/configs/_template.yaml` |
 
 Each config says which public dataset to download and where to put it.
