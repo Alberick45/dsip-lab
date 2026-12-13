@@ -139,7 +139,8 @@ def convert_tbx11k(src: str | Path, out: str | Path = "data/raw/tbx11k_yolo", va
     """TBX11K: Pascal VOC .xml files with boxes for TB areas. The xml files and the images are found
     anywhere under ``src`` (matched by file name), so the exact folder layout does not matter.
     Class names come from the xml files. Up to ``negatives`` images with no xml (healthy or sick
-    but not TB) are added as background."""
+    but not TB) are added as background. Images in a folder named ``test`` are skipped, because the
+    official test labels are not public and those images can show TB."""
     src, out = Path(src), Path(out)
     images: dict[str, Path] = {}
     for p in sorted(src.rglob("*")):
@@ -170,7 +171,8 @@ def convert_tbx11k(src: str | Path, out: str | Path = "data/raw/tbx11k_yolo", va
             continue
         annotated.add(stem)
         items.append((img, [(names.index(n), x1, y1, x2, y2) for n, x1, y1, x2, y2 in objs], (w, h)))
-    rest = [p for s, p in sorted(images.items()) if s not in annotated]
+    # The official "test" folder has no public labels: some of its images show TB, so it must not become background.
+    rest = [p for s, p in sorted(images.items()) if s not in annotated and p.parent.name.lower() != "test"]
     random.Random(seed).shuffle(rest)
     for p in rest[:negatives]:
         im = cv2.imread(str(p), cv2.IMREAD_UNCHANGED)

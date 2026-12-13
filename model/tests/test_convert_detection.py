@@ -68,8 +68,12 @@ def test_tbx11k_xml_and_background(tmp_path):
     for i in range(6):
         _img(src / "imgs" / "health" / f"h{i:04d}.png", 200, 200)
 
+    for i in range(5):  # unlabelled official test images must never become background
+        _img(src / "imgs" / "test" / f"x{i:04d}.png", 200, 200)
+
     out = tmp_path / "out"
     summary = convert_tbx11k(src, out, negatives=4, seed=2)
+    assert not any(p.name.startswith("x0") for p in out.rglob("*.png"))
     assert summary["classes"] == ["ActiveTB", "LatentTB"]
     labels = list(out.glob("*/labels/*.txt"))
     assert len(labels) == 12  # 8 annotated + 4 sampled background

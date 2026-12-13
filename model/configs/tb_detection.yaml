@@ -5,7 +5,12 @@
 # Class names come from the xml files. Healthy and sick-non-TB images are added as background
 # (default 1000, change with --negatives). The converter splits randomly per image, because
 # patient IDs are not available: scores are optimistic, say so in the report.
-# Check which images in your copy carry boxes: unannotated test images become background too.
+# Real layout (checked 13 December 2026): TBX11K/imgs/{tb,health,sick,test}, annotations/xml has 800 files
+# (all TB images; classes ActiveTuberculosis and ObsoletePulmonaryTuberculosis). imgs/test has no public labels
+# and can show TB, so the converter never uses it as background: background comes from health and sick only.
+# The xml size (e.g. 2840 x 2827) is the box coordinate frame, not the 512 x 512 file size: the converter
+# normalises by the xml size, and boxes drawn on the converted images sit on the lung findings.
+# Result: 800 TB images + 1000 background -> 1260 train / 270 val / 270 test.
 
 name: tb_detection
 task: detect
