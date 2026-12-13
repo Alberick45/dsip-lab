@@ -4,6 +4,11 @@
 #   dsip convert-busi --src data/raw/busi/Dataset_BUSI_with_GT
 # Each mask blob becomes one box. "normal" scans become background images (no boxes).
 # Small dataset, so expect noisy scores. The split is random per image (BUSI has no patient IDs).
+#
+# Checked on the real download (13 December 2026): 780 images -> 546 train / 117 val / 117 test,
+# 133 normal scans as background; boxes drawn on random images sat on the lesions.
+# Quick CPU run (8 epochs, imgsz 416, yolo11n): test mAP@0.5 0.657 (benign 0.773, malignant 0.542),
+# precision 0.635, recall 0.592. Only a sanity check: run the full 100 epochs at 640 on a GPU for report numbers.
 
 name: breast_ultrasound_detection
 task: detect
